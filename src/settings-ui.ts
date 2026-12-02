@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 export function createSettingGroup(
   container: HTMLElement,
   title: string,
@@ -46,7 +47,7 @@ export function createAboutCard(
 
   const title = document.createElement("h3");
   title.className = "crisp-rr-about__title";
-  title.textContent = `关于 ${pluginName}`;
+  title.textContent = t(`关于 ${pluginName}`, `About ${pluginName}`);
 
   const copy = document.createElement("p");
   copy.className = "crisp-rr-about__description";
@@ -55,10 +56,10 @@ export function createAboutCard(
   const byline = document.createElement("p");
   byline.className = "crisp-rr-about__author";
   const label = document.createElement("span");
-  label.textContent = "作者：";
+  label.textContent = t("作者：", "Author: ");
   const author = document.createElement("a");
   author.className = "crisp-rr-about__author-link";
-  author.textContent = "小红书 letschips";
+  author.textContent = t("小红书 letschips", "letschips on Xiaohongshu");
   author.href = "https://xhslink.cn/m/3MwtKu4822b";
   author.target = "_blank";
   author.rel = "noopener noreferrer";

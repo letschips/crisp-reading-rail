@@ -14,6 +14,16 @@ import { fileURLToPath } from 'node:url';
 const loadNode = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
+
+// license.ts imports ./i18n; the isolated VM resolves it by transpiling the real source file.
+function loadI18n(ts, obsidian) {
+  const code = ts.transpileModule(fs.readFileSync(path.join(root, 'src', 'i18n.ts'), 'utf8'), { compilerOptions: {
+    module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022,
+  } }).outputText;
+  const mod = { exports: {} };
+  new Function('require', 'module', 'exports', code)(() => obsidian, mod, mod.exports);
+  return mod.exports;
+}
 const pluginId = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8')).id;
 const pair = generateKeyPairSync('ed25519');
 const publicPem = pair.publicKey.export({ type: 'spki', format: 'pem' }).toString();
@@ -47,8 +57,10 @@ function loadVerifier(scenario) {
       return timer;
     }, clearTimeout,
     require(id) {
+      const obsidianStub = new Proxy({ requestUrl, addIcon() {}, debounce(fn) { return fn; } }, { get(target, key) { return target[key] ?? EmptyBase; } });
+      if (id === './i18n') return loadI18n(loadNode('typescript'), { requestUrl });
       if (id !== 'obsidian') return loadNode(id);
-      return new Proxy({ requestUrl, addIcon() {}, debounce(fn) { return fn; } }, { get(target, key) { return target[key] ?? EmptyBase; } });
+      return obsidianStub;
     },
   };
   context.window = context;

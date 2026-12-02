@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { Notice, Plugin, PluginSettingTab, Setting } from "obsidian";
 import {
   ReadingRailAudio,
@@ -52,7 +53,7 @@ interface CompanionPluginRegistry {
 }
 
 const LICENSE_PLUGIN_ID = "crisp-reading-rail";
-const ABOUT_DESCRIPTION = "用阅读轨道、位置提示与快捷导航，让长文阅读始终知道自己在哪里。";
+const ABOUT_DESCRIPTION = t("用阅读轨道、位置提示与快捷导航，让长文阅读始终知道自己在哪里。", "Reading rail, position cues, and quick navigation so you always know where you are in a long read.");
 
 const CYCLE_ORB_STYLES: readonly OrbStyleSetting[] = [
   "followFileExplorer",
@@ -92,7 +93,7 @@ export default class CrispReadingRailPlugin extends Plugin {
   async refreshLicense(online = true, notify = false): Promise<LicenseVerifyResult> {
     const result = await this.licenseGate.refresh(online);
     if (notify && !result.valid && !this.unloaded) {
-      new Notice(`🔒 Crisp Reading Rail 未激活（${result.reason || "授权码无效"}），请在插件设置中输入授权码`);
+      new Notice(t(`🔒 Crisp Reading Rail 未激活（${result.reason || "授权码无效"}），请在插件设置中输入授权码`, `🔒 Crisp Reading Rail is not activated (${result.reason || "invalid license key"}). Enter a license key in the plugin settings.`));
     }
     return result;
   }
@@ -115,7 +116,7 @@ export default class CrispReadingRailPlugin extends Plugin {
 
   private requireLicense(action: () => unknown): void {
     if (!readingRailEntitled(this)) {
-      new Notice("🔒 Crisp Reading Rail 未激活，请在插件设置中输入授权码");
+      new Notice(t("🔒 Crisp Reading Rail 未激活，请在插件设置中输入授权码", "🔒 Crisp Reading Rail is not activated. Enter a license key in the plugin settings."));
       return;
     }
     void action();
@@ -373,11 +374,11 @@ export default class CrispReadingRailPlugin extends Plugin {
   private async handleUnreadableData(): Promise<void> {
     const result = await preserveUnreadableData(this.app.vault.adapter, this.dataPath);
     if (result.state === "preserved") {
-      new Notice(`Crisp Reading Rail 的 data.json 无法读取，已备份为 ${result.backupPath.split("/").pop()}，本次使用默认设置，阅读位置记忆会重新开始。`, 12000);
+      new Notice(t(`Crisp Reading Rail 的 data.json 无法读取，已备份为 ${result.backupPath.split("/").pop()}，本次使用默认设置，阅读位置记忆会重新开始。`, `Crisp Reading Rail could not read data.json and backed it up as ${result.backupPath.split("/").pop()}. Using default settings this time; reading position memory starts over.`), 12000);
     } else if (result.state === "failed") {
       this.dataWriteBlocked = true;
       console.error("Crisp Reading Rail could not back up unreadable data.json", result.error);
-      new Notice("Crisp Reading Rail 的 data.json 无法读取，也无法备份。为保护原文件，本次运行不会保存设置和阅读位置。", 0);
+      new Notice(t("Crisp Reading Rail 的 data.json 无法读取，也无法备份。为保护原文件，本次运行不会保存设置和阅读位置。", "Crisp Reading Rail could not read or back up data.json. To protect the original, settings and reading positions will not be saved this session."), 0);
     }
   }
 
@@ -394,7 +395,7 @@ export default class CrispReadingRailPlugin extends Plugin {
       } catch (error) {
         if (!this.saveErrorShown) {
           this.saveErrorShown = true;
-          new Notice("Crisp Reading Rail：阅读位置没有写入磁盘，下次变化时会再试。");
+          new Notice(t("Crisp Reading Rail：阅读位置没有写入磁盘，下次变化时会再试。", "Crisp Reading Rail: reading position could not be saved to disk. It will try again on the next change."));
         }
         throw error;
       }
@@ -427,18 +428,18 @@ class CrispReadingRailSettingTab extends PluginSettingTab {
 
     const brandHeader = containerEl.createDiv({ cls: "crisp-brand-header" });
     brandHeader.createEl("h2", { text: "Crisp Reading Rail" });
-    containerEl.createEl("p", { text: "读到哪，一眼就知道", cls: "crisp-brand-slogan" });
+    containerEl.createEl("p", { text: t("读到哪，一眼就知道", "See where you are at a glance"), cls: "crisp-brand-slogan" });
 
     const licenseGroup = createSettingGroup(
       containerEl,
-      "软件授权",
-      "本地 Ed25519 签名验证，并联网校验设备数量；离线时自动降级为本地验证。",
+      t("软件授权", "License"),
+      t("本地 Ed25519 签名验证，并联网校验设备数量；离线时自动降级为本地验证。", "Local Ed25519 signature check plus online device verification; falls back to local verification when offline."),
       true,
     );
 
     const statusSetting = new Setting(licenseGroup)
-      .setName("当前激活状态")
-      .setDesc("正在验证授权状态...");
+      .setName(t("当前激活状态", "License status"))
+      .setDesc(t("正在验证授权状态...", "Checking license status..."));
 
     if (this.plugin.settings.licenseCode) {
       const wasLicensed = readingRailEntitled(this.plugin);
@@ -449,17 +450,17 @@ class CrispReadingRailSettingTab extends PluginSettingTab {
         }
         statusSetting.setDesc(describeLicenseStatus(verifyRes));
       }).catch(() => {
-        statusSetting.setDesc("❌ 未激活（授权状态读取失败，请重新验证）");
+        statusSetting.setDesc(t("❌ 未激活（授权状态读取失败，请重新验证）", "❌ Not activated (could not read license status. Verify again.)"));
       });
     } else {
-      statusSetting.setDesc("❌ 未激活（Crisp Reading Rail 需激活后使用，请输入授权码）");
+      statusSetting.setDesc(t("❌ 未激活（Crisp Reading Rail 需激活后使用，请输入授权码）", "❌ Not activated (enter a license key to use Crisp Reading Rail)"));
     }
 
     new Setting(licenseGroup)
-      .setName("输入授权码")
-      .setDesc("激活时会向 Crisp 授权服务发送授权码、设备标识和插件 ID；结果在当前会话缓存 15 分钟。")
+      .setName(t("输入授权码", "Enter license key"))
+      .setDesc(t("激活时会向 Crisp 授权服务发送授权码、设备标识和插件 ID；结果在当前会话缓存 15 分钟。", "Activation sends the license key, a device identifier, and the plugin ID to the Crisp license service. Results are cached for 15 minutes per session."))
       .addText((text) => text
-        .setPlaceholder("粘贴 Crisp 授权码...")
+        .setPlaceholder(t("粘贴 Crisp 授权码...", "Paste your Crisp license key..."))
         .setValue(this.plugin.settings.licenseCode)
         .onChange(async (value) => {
           clearLicenseVerificationCache();
@@ -472,18 +473,18 @@ class CrispReadingRailSettingTab extends PluginSettingTab {
           }
         }))
       .addButton((button) => button
-        .setButtonText("激活 / 重新验证")
+        .setButtonText(t("激活 / 重新验证", "Activate / re-verify"))
         .setCta()
         .onClick(async () => {
           clearLicenseVerificationCache();
           const result = await this.plugin.refreshLicense(true);
           if (result.valid && result.payload) {
             new Notice(result.payload.userName
-              ? `🎉 Crisp Reading Rail 激活成功！欢迎使用，${result.payload.userName}`
-              : "🎉 Crisp Reading Rail 激活成功！");
+              ? t(`🎉 Crisp Reading Rail 激活成功！欢迎使用，${result.payload.userName}`, `🎉 Crisp Reading Rail activated! Welcome, ${result.payload.userName}`)
+              : t("🎉 Crisp Reading Rail 激活成功！", "🎉 Crisp Reading Rail activated!"));
             this.display();
           } else {
-            new Notice(`❌ 激活失败: ${result.reason}`);
+            new Notice(t(`❌ 激活失败: ${result.reason}`, `❌ Activation failed: ${result.reason}`));
             this.display();
           }
         }));
@@ -499,14 +500,14 @@ class CrispReadingRailSettingTab extends PluginSettingTab {
 
     const visualBody = createSettingGroup(
       containerEl,
-      "小球与视觉外观",
-      "阅读位置小球样式与联动追踪规则。",
+      t("小球与视觉外观", "Orb and visuals"),
+      t("阅读位置小球样式与联动追踪规则。", "Reading position orb style and tracking rules."),
       true,
     );
 
     new Setting(visualBody)
-      .setName("小球样式")
-      .setDesc("选择阅读位置小球的样式。")
+      .setName(t("小球样式", "Orb style"))
+      .setDesc(t("选择阅读位置小球的样式。", "Choose the style of the reading position orb."))
       .addDropdown((dropdown) => {
         for (const option of ORB_STYLE_OPTIONS) {
           dropdown.addOption(option.value, option.label);
@@ -523,15 +524,15 @@ class CrispReadingRailSettingTab extends PluginSettingTab {
 
     const audioBody = createSettingGroup(
       containerEl,
-      "音效与触感反馈",
-      "拖动或导航阅读轨道时播放轻柔反馈。",
+      t("音效与触感反馈", "Sound and haptic feedback"),
+      t("拖动或导航阅读轨道时播放轻柔反馈。", "Play gentle feedback while dragging or navigating the reading rail."),
       true,
     );
 
     new Setting(audioBody)
-      .setName("导航音效")
+      .setName(t("导航音效", "Navigation sound"))
       .setDesc(
-        "只在直接使用阅读轨道时播放轻柔反馈；正常阅读保持静音。",
+        t("只在直接使用阅读轨道时播放轻柔反馈；正常阅读保持静音。", "Play gentle feedback only when you use the reading rail directly; stay silent during normal reading."),
       )
       .addToggle((toggle) => {
         toggle
@@ -543,9 +544,9 @@ class CrispReadingRailSettingTab extends PluginSettingTab {
       });
 
     new Setting(audioBody)
-      .setName("音效风格")
+      .setName(t("音效风格", "Sound style"))
       .setDesc(
-        "选择安静的音色组合，或跟随 Crisp File Explorer 当前的音效风格。",
+        t("选择安静的音色组合，或跟随 Crisp File Explorer 当前的音效风格。", "Choose a quiet sound set, or follow the current sound style of Crisp File Explorer."),
       )
       .addDropdown((dropdown) => {
         for (const option of READING_RAIL_SOUND_STYLE_OPTIONS) {
@@ -560,9 +561,9 @@ class CrispReadingRailSettingTab extends PluginSettingTab {
       });
 
     new Setting(audioBody)
-      .setName("落定音效")
+      .setName(t("落定音效", "Settle sound"))
       .setDesc(
-        "标题跳转或拖动结束后播放轻柔确认音。",
+        t("标题跳转或拖动结束后播放轻柔确认音。", "Play a gentle confirmation after jumping to a heading or finishing a drag."),
       )
       .addToggle((toggle) => {
         toggle
@@ -575,15 +576,15 @@ class CrispReadingRailSettingTab extends PluginSettingTab {
 
     const outlineBody = createSettingGroup(
       containerEl,
-      "大纲与阅读轨道交互",
-      "标题导航、阅读书签与键盘操作。",
+      t("大纲与阅读轨道交互", "Outline and reading rail interaction"),
+      t("标题导航、阅读书签与键盘操作。", "Heading navigation, reading bookmarks, and keyboard shortcuts."),
       false,
     );
     new Setting(outlineBody)
-      .setName("标题层级")
-      .setDesc("选择轨道与展开大纲显示到哪一级标题。")
+      .setName(t("标题层级", "Heading levels"))
+      .setDesc(t("选择轨道与展开大纲显示到哪一级标题。", "Choose how deep the rail and expanded outline go."))
       .addDropdown((dropdown) => dropdown
-        .addOption("2", "仅 H2")
+        .addOption("2", t("仅 H2", "H2 only"))
         .addOption("3", "H2–H3")
         .addOption("4", "H2–H4")
         .setValue(String(this.plugin.settings.outlineMaxLevel))
@@ -593,11 +594,11 @@ class CrispReadingRailSettingTab extends PluginSettingTab {
         }));
 
     new Setting(outlineBody)
-      .setName("展开范围")
-      .setDesc("显示全部标题，或只展开当前 H2 章节及其子标题；刻度仍保留全文位置。")
+      .setName(t("展开范围", "Expand scope"))
+      .setDesc(t("显示全部标题，或只展开当前 H2 章节及其子标题；刻度仍保留全文位置。", "Show all headings, or expand only the current H2 section and its subheadings; ticks still keep the whole-note position."))
       .addDropdown((dropdown) => dropdown
-        .addOption("all", "全部标题")
-        .addOption("currentH2", "当前 H2 分支")
+        .addOption("all", t("全部标题", "All headings"))
+        .addOption("currentH2", t("当前 H2 分支", "Current H2 branch"))
         .setValue(this.plugin.settings.outlineScope)
         .onChange(async (value) => {
           this.plugin.settings.outlineScope = normalizeOutlineScope(value);
@@ -606,10 +607,10 @@ class CrispReadingRailSettingTab extends PluginSettingTab {
     const description = outlineBody.ownerDocument.createElement("p");
     description.className = "setting-item-description";
     description.textContent = [
-      "轨道索引阅读视图中的 H2–H4 标题；笔记用多个 H1 分章时，H1 也一并索引。",
-      "双击轨道，或聚焦轨道后按 M，可为当前笔记保存阅读书签。",
-      "右键书签（或聚焦后按 Delete）可删除。",
-      "按 P 固定/释放展开大纲，Esc 释放并收起，J/K 跳到下一个/上一个标题。",
+      t("轨道索引阅读视图中的 H2–H4 标题；笔记用多个 H1 分章时，H1 也一并索引。", "The rail indexes H2–H4 headings in reading view; when a note uses multiple H1s for chapters, H1s are indexed too. "),
+      t("双击轨道，或聚焦轨道后按 M，可为当前笔记保存阅读书签。", "Double-click the rail, or focus it and press M, to save a reading bookmark for the current note. "),
+      t("右键书签（或聚焦后按 Delete）可删除。", "Right-click a bookmark (or focus it and press Delete) to remove it. "),
+      t("按 P 固定/释放展开大纲，Esc 释放并收起，J/K 跳到下一个/上一个标题。", "Press P to pin/release the expanded outline, Esc to release and collapse, J/K to jump to the next/previous heading."),
     ].join("");
     outlineBody.append(description);
 

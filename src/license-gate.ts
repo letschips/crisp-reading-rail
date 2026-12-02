@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { normalizeLicenseCode, type LicenseVerifyResult } from "./license";
 import { applyEntitlement, claimEntitlement, readingRailEntitled } from "./entitlement";
 
@@ -49,12 +50,12 @@ export class LicenseGate {
 
   async refresh(online = true): Promise<LicenseVerifyResult> {
     const internals = INTERNALS.get(this);
-    if (!internals) return { valid: false, reason: "授权码为空" };
+    if (!internals) return { valid: false, reason: t("授权码为空", "License key is empty") };
     const sequence = ++internals.sequence;
     const code = normalizeLicenseCode(internals.getCode());
     const local: LicenseVerifyResult = code
       ? await internals.verify(code, true)
-      : { valid: false, reason: "授权码为空" };
+      : { valid: false, reason: t("授权码为空", "License key is empty") };
     if (sequence !== internals.sequence) {
       return local;
     }

@@ -1,16 +1,17 @@
+import { t } from "./i18n";
 export const READING_RAIL_SOUND_STYLE_OPTIONS = [
   {
     value: "followFileExplorer",
-    label: "跟随 Crisp File Explorer",
+    label: t("跟随 Crisp File Explorer", "Follow Crisp File Explorer"),
   },
-  { value: "soft", label: "轻柔滴答" },
-  { value: "scale", label: "马林巴八音盒音阶" },
-  { value: "wooden", label: "清脆木块" },
-  { value: "mechanical", label: "机械青轴" },
-  { value: "raindrop", label: "水晶水滴" },
-  { value: "retro8bit", label: "复古 8-bit 游戏" },
-  { value: "watchgear", label: "复古腕表齿轮" },
-  { value: "bubble", label: "泡泡破裂" },
+  { value: "soft", label: t("轻柔滴答", "Soft tick") },
+  { value: "scale", label: t("马林巴八音盒音阶", "Marimba music box scale") },
+  { value: "wooden", label: t("清脆木块", "Wooden block") },
+  { value: "mechanical", label: t("机械青轴", "Mechanical blue switch") },
+  { value: "raindrop", label: t("水晶水滴", "Crystal water drop") },
+  { value: "retro8bit", label: t("复古 8-bit 游戏", "Retro 8-bit game") },
+  { value: "watchgear", label: t("复古腕表齿轮", "Vintage watch gear") },
+  { value: "bubble", label: t("泡泡破裂", "Bubble pop") },
 ] as const;
 
 export type ReadingRailSoundStyle =

@@ -16,6 +16,16 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pair = generateKeyPairSync('ed25519');
 const publicPem = pair.publicKey.export({ type: 'spki', format: 'pem' }).toString().trim();
 const ts = loadNode('typescript');
+
+// license.ts imports ./i18n; the isolated VM resolves it by transpiling the real source file.
+function loadI18n(ts, obsidian) {
+  const code = ts.transpileModule(fs.readFileSync(path.join(root, 'src', 'i18n.ts'), 'utf8'), { compilerOptions: {
+    module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022,
+  } }).outputText;
+  const mod = { exports: {} };
+  new Function('require', 'module', 'exports', code)(() => obsidian, mod, mod.exports);
+  return mod.exports;
+}
 const rawSource = fs.readFileSync(path.join(root, 'src', 'license.ts'), 'utf8')
   .replace(/-----BEGIN PUBLIC KEY-----[\s\S]*?-----END PUBLIC KEY-----/, publicPem);
 const compiled = ts.transpileModule(rawSource, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
@@ -39,7 +49,7 @@ function load(serverVerdict = () => ({ valid: true })) {
   const context = {
     module, exports: module.exports, atob, btoa, TextEncoder, TextDecoder, Buffer, crypto: webcrypto,
     console: { debug() {}, log() {}, warn() {}, error() {} }, setTimeout, clearTimeout,
-    require: (id) => (id === 'obsidian' ? { requestUrl } : loadNode(id)),
+    require: (id) => (id === 'obsidian' ? { requestUrl } : id === './i18n' ? loadI18n(ts, { requestUrl }) : loadNode(id)),
   };
   context.window = context;
   vm.runInNewContext(compiled, context, { filename: 'license-under-test.js' });

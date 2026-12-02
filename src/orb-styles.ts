@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import {
   INLINE_ORB_SVGS as GENERATED_INLINE_ORB_SVGS,
   ORB_IMAGE_DATA_URLS as GENERATED_ORB_IMAGE_DATA_URLS,
@@ -60,9 +61,9 @@ export const ORB_STYLE_OPTIONS: ReadonlyArray<{
   value: OrbStyleSetting;
   label: string;
 }> = [
-  { value: "followFileExplorer", label: "跟随 Crisp File Explorer" },
-  { value: "default", label: "默认" },
-  { value: "randomDaily", label: "每日随机" },
+  { value: "followFileExplorer", label: t("跟随 Crisp File Explorer", "Follow Crisp File Explorer") },
+  { value: "default", label: t("默认", "Default") },
+  { value: "randomDaily", label: t("每日随机", "Random daily") },
   { value: "soccer", label: "Soccer" },
   { value: "basketball", label: "Basketball" },
   { value: "redball", label: "Red ball" },
