@@ -282,9 +282,9 @@ async function verifyLicenseCodeUncached(
         )
       ]);
 
-      let cloudResult: { valid?: boolean; reason?: string; message?: string } | null = null;
+      let cloudResult: { valid?: boolean; reason?: string; reasonEn?: string; message?: string; messageEn?: string } | null = null;
       try {
-        cloudResult = res.json as { valid?: boolean; reason?: string; message?: string };
+        cloudResult = res.json as { valid?: boolean; reason?: string; reasonEn?: string; message?: string; messageEn?: string };
       } catch {
         cloudResult = null;
       }
@@ -298,7 +298,7 @@ async function verifyLicenseCodeUncached(
       if (isAuthDenial) {
         return {
           valid: false,
-          reason: cloudResult?.reason || t("授权已被服务端拒绝或设备数已达上限", "License rejected by the server or device limit reached")
+          reason: t(cloudResult?.reason ?? "", cloudResult?.reasonEn ?? cloudResult?.reason ?? "") || t("授权已被服务端拒绝或设备数已达上限", "License rejected by the server or device limit reached")
         };
       }
 
@@ -307,7 +307,7 @@ async function verifyLicenseCodeUncached(
         return {
           valid: true,
           payload,
-          message: cloudResult.message
+          message: (t(cloudResult.message ?? "", cloudResult.messageEn ?? cloudResult.message ?? "") || cloudResult.message)
         };
       }
 
