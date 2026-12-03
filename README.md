@@ -110,7 +110,7 @@ Crisp Reading Rail adds a compact reading-progress and heading-navigation rail t
 
 Open **Settings → Crisp Reading Rail → Orb style** to choose Default, Random per day, 42 material/character styles, or **Follow Crisp File Explorer**. Follow mode observes only the companion orb's live `data-orb-style` value in the same Obsidian window; if it is unavailable, the rail uses Default.
 
-All SVG and PNG resources used by Crisp Reading Rail are installed in this plugin's own `assets/` directory. It does not read Crisp File Explorer's files or private settings at runtime.
+All SVG and PNG resources used by Crisp Reading Rail are embedded in `main.js`. It does not read Crisp File Explorer's files or private settings at runtime.
 
 ## Navigation sound setting
 
@@ -150,21 +150,11 @@ These keys are read-only preferences: the plugin never writes them into a note.
 
 ## Local installation
 
-For the prebuilt release ZIP:
-
-1. Unzip the archive.
-2. Copy its `crisp-reading-rail` folder into your vault's `.obsidian/plugins/` directory.
+1. Download `main.js`, `manifest.json`, and `styles.css` from GitHub Releases.
+2. Copy the three files into your vault's `.obsidian/plugins/crisp-reading-rail/` directory.
 3. In Obsidian, open **Settings → Community plugins**, reload plugins, and enable **Crisp Reading Rail**.
 
-The release archive intentionally omits `data.json`, so it installs with neutral defaults and contains no vault-specific settings.
-
-For development from source:
-
-1. Run `npm ci` and `npm run build`.
-2. Run `npm run deploy -- "/path/to/your/vault"`.
-3. In Obsidian, open **Settings → Community plugins**, reload plugins if needed, and enable **Crisp Reading Rail**.
-
-The deployment command copies `main.js`, `manifest.json`, `styles.css`, and the complete `assets/` directory into `.obsidian/plugins/crisp-reading-rail`. Existing `data.json` settings are preserved.
+New installs use the default settings. Existing installs keep their settings in `data.json`.
 
 ## Privacy and safety
 
@@ -175,13 +165,6 @@ License validation checks the Ed25519 signature, product, feature permission, an
 ## Known exclusions
 
 The plugin does not support Live Preview, Source mode, native Outline replacement, embedded-note headings, or H5/H6 navigation. A single H1 is treated as the note title and left out; notes with two or more H1 chapters get H1 entries too. Mobile layouts show only the progress-following orb; outline labels and rail navigation are desktop-only.
-
-## Development
-
-- `npm test` runs the Vitest suite.
-- `npm run lint` checks source and tests.
-- `npm run build` type-checks and creates the production `main.js` bundle.
-- `npm run check` runs the complete automated gate.
 
 ## License
 
