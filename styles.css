@@ -555,10 +555,9 @@ body .crisp-reading-rail-mobile-scrollbar-hidden::-webkit-scrollbar {
   min-width: min(240px, 30vw);
   max-width: min(340px, 40vw);
   overflow-x: hidden;
-  overflow-y: auto;
+  overflow-y: hidden;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-gutter: stable;
+  visibility: hidden;
 }
 
 .crisp-reading-rail.is-dense .crisp-reading-rail__label {
@@ -611,7 +610,12 @@ body .crisp-reading-rail-mobile-scrollbar-hidden::-webkit-scrollbar {
   color: var(--interactive-accent);
 }
 
-.crisp-reading-rail.is-dense.is-expanded .crisp-reading-rail__labels {
+.crisp-reading-rail.is-dense.is-expanded .crisp-reading-rail__labels,
+.crisp-reading-rail.is-dense:focus-within .crisp-reading-rail__labels {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+  visibility: visible;
   pointer-events: auto;
   background: var(--background-primary);
   border: 1px solid var(--background-modifier-border);
