@@ -42,6 +42,14 @@
   cursor: default;
 }
 
+body:not(.is-mobile) .crisp-reading-rail-desktop-scrollbar-hidden {
+  scrollbar-width: none !important;
+}
+
+body:not(.is-mobile) .crisp-reading-rail-desktop-scrollbar-hidden::-webkit-scrollbar {
+  display: none !important;
+}
+
 body .crisp-reading-rail-native-scrollbar {
   scrollbar-width: thin !important;
 }
