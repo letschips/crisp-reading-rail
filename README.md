@@ -170,7 +170,7 @@ The deployment command copies `main.js`, `manifest.json`, `styles.css`, and the 
 
 Crisp Reading Rail does not collect telemetry, edit notes, change files, or alter the workspace layout. It reads only the metadata and rendered headings for currently open Markdown Reading panes. Reading memory and semantic waypoints stay in the plugin's local `data.json`; reading-memory history is capped at the 500 most recently updated notes.
 
-License validation checks the Ed25519 signature, product, feature permission, and expiration locally. Activation and full online revalidation send the license code, an Obsidian device/vault identifier, and the target plugin ID to the Crisp license service to enforce the device limit. Orb-style switching uses local validation so an existing valid license can be used offline. Online results are cached in memory for 15 minutes to avoid repeated requests in the same session.
+License validation checks the Ed25519 signature, product, feature permission, and expiration locally. Activation and full online revalidation send the license code, the plugin ID, the vault ID when available, and the device identifier to the Crisp license service to verify the license and its seats. Orb-style switching uses local validation so an existing valid license can be used offline. Online results are cached in memory for 15 minutes to avoid repeated requests in the same session.
 
 ## Known exclusions
 
@@ -186,3 +186,13 @@ The plugin does not support Live Preview, Source mode, native Outline replacemen
 ## License
 
 Crisp Proprietary License © 2026 letschips. See [LICENSE](LICENSE).
+
+## 多设备与授权名额 / Vault seats and devices
+
+同一授权下，同一个库在多台设备上共用一个名额。请同步库标识后在新设备上联网验证。过去 30 天内，同一个库有 6 台或更多设备联网验证时只显示提醒，不会因此锁定授权。
+
+库标识保存在库配置目录的 `crisp-vault-id.json`（默认目录为 `.obsidian`）。如果没有同步这个文件，不同设备可能被当作不同的库。无法读取或创建库标识时，兼容验证可能按旧的设备方式计数。请勿把授权码粘贴到公开反馈里。
+
+Devices that share the same vault ID use one seat on the same license. Sync the vault ID before verifying on a new device. Six or more devices using that vault in the last 30 days trigger a warning, not a lock.
+
+The vault ID lives in the vault configuration folder in `crisp-vault-id.json` (under `.obsidian` by default). If this file does not sync, devices may count as separate vaults. When a vault ID cannot be read or created, compatibility checks can still count by device. Never paste your license key into a public issue.
