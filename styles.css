@@ -417,7 +417,7 @@ body .crisp-reading-rail-mobile-scrollbar-hidden::-webkit-scrollbar {
 /* Scroll-driven values arrive as data attributes instead of inline styles. Writing an
    inline style re-validates [style], and themes with :has() over [style] or :hover
    (Baseline 4.0) then restyle the whole app on every scroll frame. */
-.crisp-reading-rail.is-attribute-driven {
+.crisp-reading-rail.is-attribute-driven [data-position] {
   --crisp-reading-position: attr(data-position type(<length>), 0px);
 }
 
