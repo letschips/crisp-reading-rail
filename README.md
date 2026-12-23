@@ -32,8 +32,8 @@ Crisp Reading Rail adds a compact reading-progress and heading-navigation rail t
 - 在本地保存最近 500 篇笔记的上次阅读位置，并在每次打开的阅读会话中显示一个固定菱形标记；点击标记或运行 `Jump to last reading position` 即可返回。
 - 新建阅读标记时同时记录所在标题的文字、层级和源码行。标题位置变化后优先重新锚定到同一语义标题，找不到可靠匹配时才回退到原百分比。
 - 旧版纯数字标记会在读取时无损兼容，不需要手动迁移 `data.json`。
-- 设置中可选择只索引 H2、H2–H3 或 H2–H4，也可只展开当前 H2 分支；全文标题刻度仍然保留。
-- 每篇笔记可通过 frontmatter 独立关闭轨道、覆盖标题层级或切换当前 H2 分支模式。
+- 设置中可选择只索引 H2、H2–H3 或 H2–H4，也可切换到「聚焦」（保留章节标题，只展开正在读的附近几条），或只展开当前 H2 分支；全文标题刻度仍然保留。
+- 每篇笔记可通过 frontmatter 独立关闭轨道、覆盖标题层级或切换展开范围。
 - 聚焦轨道后按 `P` 固定/释放大纲，`Escape` 释放并收起，`J`/`K` 静音跳到下一个/上一个标题；也可运行 `Toggle pinned outline`。
 
 ## v0.3.32 Reliability & Trust
@@ -142,7 +142,7 @@ Global defaults live in **Settings → Crisp Reading Rail → 大纲与阅读轨
 ---
 crisp-reading-rail: false       # disable the rail for this note
 crisp-reading-rail-levels: 3    # 2, 3, or 4
-crisp-reading-rail-scope: current-h2  # all or current-h2
+crisp-reading-rail-scope: current-h2  # all, focus or current-h2
 ---
 ```
 
