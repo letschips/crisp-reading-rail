@@ -491,7 +491,7 @@ body .crisp-reading-rail-mobile-scrollbar-hidden::-webkit-scrollbar {
   background: transparent;
   color: var(--interactive-accent);
   font-family: var(--font-monospace);
-  font-size: 9px;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
   opacity: 0.72;
@@ -499,12 +499,13 @@ body .crisp-reading-rail-mobile-scrollbar-hidden::-webkit-scrollbar {
 
 /* The labels own their own column. Everything that moves lives to the right of them:
    the near-orb ticks sweep left by up to 19.6px (WAVE_AMPLITUDE), the level-2 heading
-   tick is 24px wide at right: 7px, and the numeric readout reaches 60.9px from the rail's
+   tick is 24px wide at right: 7px, and the numeric readout reaches 66px from the rail's
    right edge. A 38px gutter put the label text inside that band, so ticks and the readout
-   printed straight through level-2 headings. 68px clears the whole band. */
+   printed straight through level-2 headings. 73px clears the whole band
+   and keeps 7px between the readout and the labels. */
 .crisp-reading-rail .crisp-reading-rail__labels {
   position: absolute;
-  inset: 0 68px 0 auto;
+  inset: 0 73px 0 auto;
   width: min(240px, 30vw);
   pointer-events: none;
 }
