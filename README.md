@@ -155,11 +155,11 @@ These keys are read-only preferences: the plugin never writes them into a note.
 3. In Obsidian, open **Settings → Community plugins**, turn on community plugins if prompted, reload plugins, and enable **Crisp Reading Rail**.
 4. Activate your license in the plugin settings. The rail appears in Reading view after activation.
 
-To update, replace the three files with the ones from the new release. Your settings and reading memory in `data.json` are kept.
+To update, replace the three files with the ones from the new release. Your settings and reading memory in `data.json` are kept. Do not install GitHub's "Source code" archive; it unpacks to a new folder for every version. If the folder did change, bookmarks, reading positions, and settings are taken over from the old one at startup, or from a copy kept on this device.
 
 ## Privacy and safety
 
-Crisp Reading Rail does not collect telemetry, edit notes, change files, or alter the workspace layout. It reads only the metadata and rendered headings for currently open Markdown Reading panes. Reading memory and semantic waypoints stay in the plugin's local `data.json`; reading-memory history is capped at the 500 most recently updated notes.
+Crisp Reading Rail does not collect telemetry, edit notes, change files, or alter the workspace layout. It reads only the metadata and rendered headings for currently open Markdown Reading panes. Reading memory and semantic waypoints stay in the plugin's local `data.json`, with a copy in this device's IndexedDB (never uploaded, without the license key); reading-memory history is capped at the 500 most recently updated notes.
 
 License validation checks the Ed25519 signature, product, feature permission, and expiration locally. Activation and full online revalidation send the license code, the plugin ID, the vault ID when available, and the device identifier to the Crisp license service to verify the license and its seats. Orb-style switching uses local validation so an existing valid license can be used offline. Online results are cached in memory for 15 minutes to avoid repeated requests in the same session.
 
