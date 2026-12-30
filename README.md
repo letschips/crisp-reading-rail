@@ -161,7 +161,7 @@ To update, replace the three files with the ones from the new release. Your sett
 
 Crisp Reading Rail does not collect telemetry, edit notes, change files, or alter the workspace layout. It reads only the metadata and rendered headings for currently open Markdown Reading panes. Reading memory and semantic waypoints stay in the plugin's local `data.json`, with a copy in this device's IndexedDB (never uploaded, without the license key); reading-memory history is capped at the 500 most recently updated notes.
 
-License validation checks the Ed25519 signature, product, feature permission, and expiration locally. Activation and full online revalidation send the license code, the plugin ID, the vault ID when available, and the device identifier to the Crisp license service to verify the license and its seats. Orb-style switching uses local validation so an existing valid license can be used offline. Online results are cached in memory for 15 minutes to avoid repeated requests in the same session.
+License validation checks the Ed25519 signature, product, feature permission, and expiration locally. Activation and full online revalidation send the license code, the plugin ID, the vault ID when available, and the device identifier to the Crisp license service to verify the license and its seats. The first activation needs an internet connection. After that, this device works offline for up to 45 days, and going online once renews it. Orb-style switching uses the receipt saved on this device, so it works offline too. Online results are cached in memory for 15 minutes to avoid repeated requests in the same session.
 
 ## Known exclusions
 
