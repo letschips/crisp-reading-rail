@@ -148,6 +148,8 @@ crisp-reading-rail-scope: current-h2  # all, focus or current-h2
 
 These keys are read-only preferences: the plugin never writes them into a note.
 
+How long the pointer rests near the rail before the outline opens (出现时机) and how long it stays after the pointer leaves (消失时间) are global settings only.
+
 ## Local installation
 
 1. Download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/letschips/crisp-reading-rail/releases/latest).
